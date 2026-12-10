@@ -6,6 +6,8 @@ COPY . .
 ARG VITE_API_BASE_URL=/api/v1
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 RUN npm run build
+ARG VCS_REF=local
+RUN printf '{"revision":"%s"}\n' "$VCS_REF" > dist/version.json
 
 FROM nginx:1.29-alpine
 COPY nginx.demo.conf /etc/nginx/demo.conf

@@ -35,6 +35,13 @@ coverage/
 .deploy.lock/
 .demo-operation.lock/
 .deploy.env.*
+.release-poll.lock/
+.release-blocked
+.release-status.tmp
+release-status.json
+.deployment-environment
+.wealthmaster-workflow.json
+.worktrees/
 
 # Python test caches
 __pycache__/

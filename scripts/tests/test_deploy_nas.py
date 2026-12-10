@@ -157,6 +157,19 @@ class DeployNasTest(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertTrue(any(call["args"][0] == "--env-file" for call in self.calls()))
 
+    def test_staging_uses_its_own_project_for_every_compose_command(self):
+        self.env["DEPLOY_COMPOSE_PROJECT"] = "wealthmaster-staging"
+        result = self.run_script()
+        self.assertEqual(0, result.returncode, result.stderr)
+        commands = [call["args"] for call in self.calls() if "--env-file" in call["args"]]
+        self.assertTrue(commands)
+        self.assertTrue(all(args[args.index("-p") + 1] == "wealthmaster-staging" for args in commands))
+
+    def test_unknown_project_is_rejected_before_docker_access(self):
+        self.env["DEPLOY_COMPOSE_PROJECT"] = "other-project"
+        self.assertNotEqual(0, self.run_script().returncode)
+        self.assertEqual([], self.calls())
+
 
 if __name__ == "__main__":
     unittest.main()

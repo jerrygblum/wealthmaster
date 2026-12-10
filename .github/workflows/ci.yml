@@ -141,7 +141,11 @@ jobs:
   publish:
     name: Publish ${{ matrix.service }} image
     needs: [backend, frontend, browser, deployment, demo]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    # Local Codex explicitly dispatches CI on its same-repository branch for staging.
+    # PR events continue to validate only; external forks never publish images.
+    if: >-
+      (github.ref == 'refs/heads/main' && github.event_name != 'pull_request') ||
+      (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/'))
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -169,6 +173,8 @@ jobs:
           context: ./${{ matrix.service }}
           platforms: linux/amd64
           push: true
+          build-args: |
+            VCS_REF=${{ github.sha }}
           # Keep a single-platform image manifest for the NAS's older Docker engine.
           provenance: false
           sbom: false
