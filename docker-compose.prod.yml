@@ -44,7 +44,7 @@ services:
     image: ${WEALTHMASTER_IMAGE_PREFIX:?Set WEALTHMASTER_IMAGE_PREFIX in .env}-frontend:${WEALTHMASTER_IMAGE_TAG:?Set WEALTHMASTER_IMAGE_TAG in .env}
     ports:
       # DSM reverse proxy connects locally; only HTTPS should be exposed.
-      - "127.0.0.1:8088:80"
+      - "127.0.0.1:${WEALTHMASTER_FRONTEND_PORT:-8088}:80"
     depends_on:
       backend:
         condition: service_healthy

@@ -18,6 +18,11 @@ health_timeout=${DEPLOY_HEALTH_TIMEOUT:-300}
 case "$health_timeout" in ''|*[!0-9]*) die 'DEPLOY_HEALTH_TIMEOUT must be an integer from 1 to 3600.';; esac
 [ "$health_timeout" -gt 0 ] && [ "$health_timeout" -le 3600 ] || die 'DEPLOY_HEALTH_TIMEOUT must be an integer from 1 to 3600.'
 unset WEALTHMASTER_IMAGE_TAG
+compose_project=${DEPLOY_COMPOSE_PROJECT:-wealthmaster}
+case "$compose_project" in
+    wealthmaster|wealthmaster-staging) ;;
+    *) die 'DEPLOY_COMPOSE_PROJECT must be wealthmaster or wealthmaster-staging.';;
+esac
 if command -v docker-compose >/dev/null 2>&1; then
     compose_kind=standalone
 elif docker compose version >/dev/null 2>&1; then
@@ -28,9 +33,9 @@ fi
 compose() (
     cd "$deploy_dir"
     if [ "$compose_kind" = standalone ]; then
-        docker-compose --env-file .env -p wealthmaster -f docker-compose.prod.yml "$@"
+        docker-compose --env-file .env -p "$compose_project" -f docker-compose.prod.yml "$@"
     else
-        docker compose --env-file .env -p wealthmaster -f docker-compose.prod.yml "$@"
+        docker compose --env-file .env -p "$compose_project" -f docker-compose.prod.yml "$@"
     fi
 )
 docker info >/dev/null 2>&1 || die 'Cannot access Docker. Run this script with sudo or an authorized Docker account.'

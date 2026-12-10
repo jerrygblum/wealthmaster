@@ -19,7 +19,11 @@ The backend image includes `wget` for its health check.
 Publishing runs on pushes to `main`; Actions → CI → Run workflow on `main` can
 rerun checks and publish manually. Pull requests only validate. Both publishing
 jobs must finish successfully before deploying the version shown in their summaries.
-There is no automatic NAS update and no NAS credentials are stored in GitHub.
+NAS updates remain manual unless the optional
+[ticket workflow and NAS release polling](ticket-workflow.md) are activated.
+No NAS credentials are stored in GitHub. An explicit CI dispatch on a trusted
+`codex/` branch can also publish SHA images for the isolated staging installation;
+PR events only validate.
 
 Publishing uses the built-in `GITHUB_TOKEN` with job-scoped `packages: write`.
 Organization policies must allow package publishing. Packages may initially be
@@ -122,6 +126,12 @@ second argument sets the deployment directory. The script uses project
 It requires an existing running backend, frontend container and PostgreSQL;
 first installations still use the steps above. Existing GHCR authentication must
 be available to the Docker account running the script.
+
+Production defaults to Compose project `wealthmaster`. The optional isolated
+staging installation sets `DEPLOY_COMPOSE_PROJECT=wealthmaster-staging` and uses
+its own directory, `.env`, volume and frontend port (`WEALTHMASTER_FRONTEND_PORT=8089`).
+Other project names are rejected. See the ticket workflow runbook before using
+this override; never point staging at production's deployment directory.
 
 The script locks the deployment directory against overlapping updates, validates
 the existing configuration without printing secrets, and creates a private unique

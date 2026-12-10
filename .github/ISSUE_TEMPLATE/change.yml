@@ -1,0 +1,33 @@
+name: Change request
+description: A scoped change for the Wealthmaster implementation queue.
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+      description: Describe the problem and the behavior you want. Use synthetic examples only.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Observable conditions that must be true before you approve the change.
+      placeholder: "- [ ] ..."
+    validations:
+      required: true
+  - type: textarea
+    id: testing
+    attributes:
+      label: How I will test it
+      description: Steps to reproduce and verify on the staging deployment.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Constraints and scope
+      description: Relevant screens, exclusions, and synthetic screenshots/examples. Never attach statements, credentials, or real financial data.
+  - type: markdown
+    attributes:
+      value: The owner adds `codex:ready` after reviewing the scope. Creating this ticket alone does not authorize implementation or production deployment. Report security vulnerabilities using SECURITY.md.
